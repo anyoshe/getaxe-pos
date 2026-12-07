@@ -17,6 +17,7 @@ import { PosCatalogPanel } from "./pos-catalog-panel";
 import { PosCartPanel } from "./pos-cart-panel";
 import { PosHeader } from "./pos-header";
 import { PosMobileCart } from "./pos-mobile-cart";
+import { PosUnknownBarcodeDialog } from "./pos-unknown-barcode-dialog";
 import { createPosCheckoutHandler } from "./pos-checkout-handler";
 import { usePosClientState } from "./use-pos-client-state";
 import { useOffline } from "@/providers/offline-provider";
@@ -177,6 +178,9 @@ export function PosClient({
     setLineUnit,
     searchHits,
     resolveCode,
+    unknownBarcode,
+    setUnknownBarcode,
+    setCatalog,
     onScanKeyDown,
     toggleSerial,
     lookupCustomer,
@@ -557,6 +561,43 @@ export function PosClient({
         setCheckoutOpen={setCheckoutOpen}
       />
 
+
+            <PosUnknownBarcodeDialog
+        open={Boolean(unknownBarcode)}
+        code={unknownBarcode ?? ""}
+        categories={categories}
+        onOpenChange={(open) => {
+          if (!open) setUnknownBarcode(null);
+        }}
+        onCreated={(created) => {
+          const posProduct = {
+            id: created.productId,
+            name: created.name,
+            sku: created.sku,
+            barcode: created.barcode,
+            categoryId: created.categoryId,
+            categoryName: created.categoryName,
+            productType: created.productType,
+            trackInventory: created.trackInventory,
+            serialized: created.serialized,
+            trackBatch: created.trackBatch,
+            trackExpiry: created.trackExpiry,
+            unitPrice: created.unitPrice,
+            retailPrice: created.unitPrice,
+            wholesalePrice: created.unitPrice,
+            costPrice: created.costPrice,
+            active: created.active,
+          };
+          setCatalog((prev) => {
+            if (prev.some((p) => p.id === posProduct.id)) return prev;
+            return [posProduct, ...prev];
+          });
+          addProduct(posProduct);
+          setQuery("");
+          setUnknownBarcode(null);
+          scanRef.current?.focus();
+        }}
+      />
 
       {lastReceipt ? (
         <SaleReceipt

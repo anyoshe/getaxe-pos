@@ -42,6 +42,7 @@ export function usePosClientState(props: PosClientProps) {
   const [searching, setSearching] = useState(false);
 
   const [query, setQuery] = useState("");
+  const [unknownBarcode, setUnknownBarcode] = useState<string | null>(null);
 
   useEffect(() => {
     setCatalog(products);
@@ -545,7 +546,8 @@ export function usePosClientState(props: PosClientProps) {
     if (!key) return;
     const hits = searchHits(key, 8);
     if (hits.length === 0) {
-      toast.error(`No product matches “${code.trim()}”`);
+      setUnknownBarcode(key);
+      toast.message("Product not found — add it from the catalogue prompt");
       return;
     }
     // Exact barcode/SKU or single hit → add immediately
@@ -729,6 +731,8 @@ export function usePosClientState(props: PosClientProps) {
     setLineUnit,
     searchHits,
     resolveCode,
+    unknownBarcode,
+    setUnknownBarcode,
     onScanKeyDown,
     toggleSerial,
     lookupCustomer,

@@ -42,3 +42,6 @@ export * from "./validate-opening-stock-import";
 export * from "./commit-opening-stock-import";
 export * from "./cycle-count";
 export * from "./promotions";
+
+export * from "./lookup-barcode-online";
+export * from "./create-product-from-scan";
