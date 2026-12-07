@@ -12,6 +12,7 @@ import { BusinessCapabilityRepository } from "@/features/capabilities/repositori
 import { branchesRepository } from "@/repositories/settings/branches.repository";
 import { warehousesRepository } from "@/repositories/settings/warehouses.repository";
 import { supplierRepository } from "@/repositories/inventory/suppliers.repository";
+import { numberingSequences } from "@/db/schema/settings/numbering_sequences";
 
 export type SetupCheck = {
   id: string;
@@ -39,6 +40,7 @@ export async function getSetupReadiness(
     taxRows,
     saleCount,
     caps,
+    numberingRows,
   ] = await Promise.all([
     db
       .select({
@@ -99,6 +101,14 @@ export async function getSetupReadiness(
     new BusinessCapabilityRepository()
       .listEnabled(businessId)
       .catch((): string[] => []),
+    db
+      .select({
+        documentType: numberingSequences.documentType,
+        active: numberingSequences.active,
+      })
+      .from(numberingSequences)
+      .where(eq(numberingSequences.businessId, businessId))
+      .catch(() => [] as { documentType: string; active: boolean }[]),
   ]);
 
   const hasPharmacy = caps.includes("pharmacy.core") || caps.includes("pharmacy.medicine-catalogue");
@@ -244,6 +254,21 @@ export async function getSetupReadiness(
       href: "/inventory/suppliers",
       priority: 10,
       optional: true,
+    },
+    {
+      id: "numbering",
+      label: "Receipt & invoice numbers",
+      description:
+        "Set prefixes and next numbers for cash receipts (CASH_SALE) and invoices (SALE) so every sale documents in order",
+      done: (() => {
+        const active = (numberingRows as { documentType: string; active: boolean }[]).filter(
+          (r) => r.active,
+        );
+        const types = new Set(active.map((r) => r.documentType));
+        return types.has("SALE") && types.has("CASH_SALE");
+      })(),
+      href: "/settings/numbering",
+      priority: 10.5,
     },
     {
       id: "sale",

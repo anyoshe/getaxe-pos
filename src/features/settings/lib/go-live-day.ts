@@ -124,6 +124,16 @@ export function buildGoLiveDay(vertical: GoLiveVertical): GoLiveBlock[] {
         readinessId: "caps",
         minutes: 10,
       },
+      {
+        id: "numbering",
+        title: "Receipt & invoice numbering",
+        detail:
+          "Set cash receipt (CASH_SALE) and invoice (SALE) prefixes and starting numbers so the first sale prints a proper document number. Use Ensure defaults, then adjust next # if you continue from paper books.",
+        href: "/settings/numbering",
+        hrefLabel: "Document numbering",
+        readinessId: "numbering",
+        minutes: 10,
+      },
     ],
   };
 
@@ -298,7 +308,8 @@ export function buildGoLiveDay(vertical: GoLiveVertical): GoLiveBlock[] {
       {
         id: "print",
         title: "Print / view receipt",
-        detail: "Confirm business name and totals print correctly for the customer.",
+        detail:
+          "Confirm business name, totals, and that the receipt/invoice number follows the sequence you set under Document numbering.",
         href: "/sales/invoices",
         hrefLabel: "Invoices",
         minutes: 5,
