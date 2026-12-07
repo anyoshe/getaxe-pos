@@ -220,13 +220,12 @@ export function PosUnknownBarcodeDialog({
             Cancel
           </Button>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" asChild>
-              <Link
-                href={`/inventory/products?barcode=${encodeURIComponent(code)}&name=${encodeURIComponent(name)}`}
-              >
-                Full product form
-              </Link>
-            </Button>
+            <Link
+              href={`/inventory/products?barcode=${encodeURIComponent(code)}&name=${encodeURIComponent(name)}`}
+              className="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-background px-2.5 text-sm font-medium hover:bg-muted"
+            >
+              Full product form
+            </Link>
             <Button
               type="button"
               disabled={pending || lookingUp || name.trim().length < 2}
